@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Quest: Trappe van Vergelyking</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .game-container {
+            width: 95%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .game-header {
+            background: linear-gradient(135deg, #ff6b6b, #ffa726);
+            padding: 20px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .game-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 15px 20px;
+            margin-top: 15px;
+            border-radius: 10px;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .level-badge {
+            background: #4CAF50;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+
+        .heart {
+            color: #ff4757;
+            font-size: 1.2rem;
+        }
+
+        .coin {
+            color: #ffd700;
+            font-size: 1.2rem;
+        }
+
+        .game-content {
+            padding: 30px;
+        }
+
+        .welcome-screen {
+            text-align: center;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .hero-character {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            animation: bounce 2s infinite;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ffa726);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        .question-screen {
+            display: none;
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: border-color 0.3s ease;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .feedback-panel {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .feedback-correct {
+            background: linear-gradient(135deg, #4CAF50, #8BC34A);
+            color: white;
+        }
+
+        .feedback-incorrect {
+            background: linear-gradient(135deg, #ff6b6b, #ffa726);
+            color: white;
+        }
+
+        .feedback-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .feedback-explanation {
+            font-size: 1rem;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .next-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .next-btn:hover {
+            background: white;
+            color: #333;
+        }
+
+        .completion-screen {
+            display: none;
+            text-align: center;
+            animation: zoomIn 0.8s ease-out;
+        }
+
+        .trophy {
+            font-size: 6rem;
+            color: #ffd700;
+            animation: rotate 2s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #4CAF50, #8BC34A);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(76, 175, 80, 0.4);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ffd700;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @media (max-width: 768px) {
+            .game-title { font-size: 2rem; }
+            .game-subtitle { font-size: 1rem; }
+            .stats-bar { flex-direction: column; gap: 10px; }
+            .question-text { font-size: 1.1rem; }
+            .game-content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1 class="game-title">⚔️ Grammar Quest ⚔️</h1>
+            <p class="game-subtitle">Master die Trappe van Vergelyking</p>
+            
+            <div class="stats-bar">
+                <div class="stat">
+                    <span class="level-badge">Level <span id="level">1</span></span>
+                </div>
+                <div class="stat">
+                    <span class="heart">❤️</span>
+                    <span id="lives">3</span>
+                </div>
+                <div class="stat">
+                    <span class="coin">🪙</span>
+                    <span id="score">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-content">
+            <!-- Welcome Screen -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <div class="hero-character">🧙‍♂️</div>
+                <h2>Welkom, Grammar Held!</h2>
+                <p>Jy gaan op 'n epieke reis om die Trappe van Vergelyking te bemeester. Beantwoord vrae korrek om punte te verdien en jou vlak te verhoog!</p>
+                <button class="start-btn" onclick="startGame()">🚀 Begin Avontuur</button>
+            </div>
+
+            <!-- Question Screen -->
+            <div class="question-screen" id="questionScreen">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <div class="question-card">
+                    <div class="question-text" id="questionText"></div>
+                    <input type="text" class="answer-input" id="answerInput" placeholder="Tik jou antwoord hier..." onkeypress="handleKeyPress(event)">
+                    <button class="submit-btn" id="submitBtn" onclick="checkAnswer()">Dien In</button>
+                </div>
+
+                <div class="feedback-panel" id="feedbackPanel">
+                    <div class="feedback-text" id="feedbackText"></div>
+                    <div class="feedback-explanation" id="feedbackExplanation"></div>
+                    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Volgende Vraag ➡️</button>
+                </div>
+            </div>
+
+            <!-- Completion Screen -->
+            <div class="completion-screen" id="completionScreen">
+                <div class="trophy">🏆</div>
+                <h2>Gefeliciteerd, Grammar Meester!</h2>
+                <div class="final-score" id="finalScore"></div>
+                <p>Jy het die Trappe van Vergelyking bemeester!</p>
+                <button class="restart-btn" onclick="restartGame()">🔄 Speel Weer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                "question": "Maak die byvoeglike naamwoord in die vergelygende trap: Die hond is ___ as die kat. (groot)",
+                "answer": "groter",
+                "feedback": "In Afrikaans voeg ons '-er' by meeste eenlettergrepige woorde. / Ons gebruik 'groter' vir die vergelykende trap."
+            },
+            {
+                "question": "Skryf die oortreffende trap: Hierdie toets was die ___ van almal. (maklik)",
+                "answer": "maklikste",
+                "feedback": "Most adjectives take '-ste' in the superlative. / Die oortreffende trap eindig gewoonlik op '-ste'."
+            },
+            {
+                "question": "Kies die regte antwoord: Die rivier is (dieper / diepste) as die dam.",
+                "answer": "dieper",
+                "feedback": "'As' wys dat ons vergelykende trap moet gebruik. / Die woord 'as' dui op vergelykende trap."
+            },
+            {
+                "question": "Vul in die korrekte vorm: My skoene is die ___ in die klas. (nuut)",
+                "answer": "nuutste",
+                "feedback": "'Die ___ in' beteken superlatief. / Met 'die' en 'in' gebruik ons die oortreffende trap."
+            },
+            {
+                "question": "Gee die vergelykende trap van 'pragtig'.",
+                "answer": "pragtiger",
+                "feedback": "Just add '-er'. / Ons voeg net '-er' by."
+            },
+            {
+                "question": "Wat is die oortreffende trap van 'sleg'?",
+                "answer": "slegste",
+                "feedback": "'Sleg' word 'slegste' in die oortreffende trap. / Although 'erg' → 'ergste' is another irregular, 'sleg' works as 'slegste'."
+            },
+            {
+                "question": "Kies die regte een: Die meisie is (meer vriendelik / vriendeliker) as haar broer.",
+                "answer": "vriendeliker",
+                "feedback": "Baie lettergrepe kan 'meer' gebruik, maar 'vriendelik' gebruik '-er'. / Polysyllabic adjectives often take 'meer,' but 'vriendelik' takes '-er'."
+            },
+            {
+                "question": "Verander na oortreffende trap: Die huis is groot. (maak dit superlatief)",
+                "answer": "Die huis is die grootste.",
+                "feedback": "Ons gebruik 'die' en '-ste'. / Add 'die' and '-ste'."
+            },
+            {
+                "question": "Watter een is reg? Hierdie som is die (moeilikste / moeiliker) van almal.",
+                "answer": "moeilikste",
+                "feedback": "'Van almal' wys dit is die oortreffende trap. / 'Van almal' shows superlative."
+            },
+            {
+                "question": "Gee die positiewe trap van 'beter'.",
+                "answer": "goed",
+                "feedback": "'Beter' kom van die woord 'goed'. / 'Beter' is the irregular comparative of 'goed'."
+            },
+            {
+                "question": "Skryf die vergelykende trap: Sy is ___ as haar suster. (oud)",
+                "answer": "ouer",
+                "feedback": "'Oud' word 'ouer'. / Add '-er' to 'oud'."
+            },
+            {
+                "question": "Skryf die oortreffende trap van 'jonk'.",
+                "answer": "jongste",
+                "feedback": "'Jonk' word 'jongste'. / Spelling change: drop the 'k'."
+            },
+            {
+                "question": "Kies die korrekte een: Die weer is (slegter / slegste) as gister.",
+                "answer": "slegter",
+                "feedback": "'As' beteken vergelykende trap. / 'As' = comparative."
+            },
+            {
+                "question": "Maak die sin met die korrekte vorm: Hierdie boek is ___ as daardie een. (interessant)",
+                "answer": "meer interessant",
+                "feedback": "Langer woorde kry dikwels 'meer'. / Longer adjectives often take 'meer'."
+            },
+            {
+                "question": "Wat is die oortreffende trap van 'besig'?",
+                "answer": "besigste",
+                "feedback": "'Besig' word 'besigste'. / Add '-ste'."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let lives = 3;
+        let level = 1;
+
+        function startGame() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('questionScreen').style.display = 'block';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestion >= questions.length) {
+                showCompletion();
+                return;
+            }
+
+            const question = questions[currentQuestion];
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('answerInput').value = '';
+            document.getElementById('answerInput').focus();
+            
+            document.getElementById('feedbackPanel').style.display = 'none';
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('submitBtn').textContent = 'Dien In';
+
+            updateProgress();
+            updateLevel();
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function updateLevel() {
+            level = Math.floor(currentQuestion / 3) + 1;
+            document.getElementById('level').textContent = level;
+        }
+
+        function checkAnswer() {
+            const userAnswer = document.getElementById('answerInput').value.trim().toLowerCase();
+            const correctAnswer = questions[currentQuestion].answer.toLowerCase().replace(/\*/g, '');
+            
+            document.getElementById('submitBtn').disabled = true;
+            
+            const feedbackPanel = document.getElementById('feedbackPanel');
+            const feedbackText = document.getElementById('feedbackText');
+            const feedbackExplanation = document.getElementById('feedbackExplanation');
+
+            if (userAnswer === correctAnswer) {
+                score += 10;
+                feedbackPanel.className = 'feedback-panel feedback-correct';
+                feedbackText.textContent = '🎉 Korrek! Uitstekend gedoen!';
+                createParticles();
+            } else {
+                lives--;
+                feedbackPanel.className = 'feedback-panel feedback-incorrect';
+                feedbackText.textContent = `❌ Verkeerd. Die regte antwoord is: ${questions[currentQuestion].answer.replace(/\*/g, '')}`;
+                
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        alert('Game Over! Jy het al jou lewens verloor. Probeer weer!');
+                        restartGame();
+                    }, 2000);
+                }
+            }
+            
+            feedbackExplanation.textContent = questions[currentQuestion].feedback;
+            feedbackPanel.style.display = 'block';
+            
+            updateStats();
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            loadQuestion();
+        }
+
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('lives').textContent = lives;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !document.getElementById('submitBtn').disabled) {
+                checkAnswer();
+            }
+        }
+
+        function createParticles() {
+            for (let i = 0; i < 10; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 2 + 's';
+                document.querySelector('.game-container').appendChild(particle);
+                
+                setTimeout(() => {
+                    particle.remove();
+                }, 3000);
+            }
+        }
+
+        function showCompletion() {
+            document.getElementById('questionScreen').style.display = 'none';
+            document.getElementById('completionScreen').style.display = 'block';
+            
+            let grade = '';
+            const percentage = (score / (questions.length * 10)) * 100;
+            
+            if (percentage >= 90) grade = 'A+ (Uitnemend!)';
+            else if (percentage >= 80) grade = 'A (Baie Goed!)';
+            else if (percentage >= 70) grade = 'B (Goed!)';
+            else if (percentage >= 60) grade = 'C (Gemiddeld)';
+            else grade = 'Probeer weer!';
+            
+            document.getElementById('finalScore').innerHTML = `
+                Finale Telling: ${score}/${questions.length * 10}<br>
+                Graad: ${grade}<br>
+                Vlak Bereik: ${level}
+            `;
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            score = 0;
+            lives = 3;
+            level = 1;
+            
+            document.getElementById('completionScreen').style.display = 'none';
+            document.getElementById('welcomeScreen').style.display = 'block';
+            
+            updateStats();
+            updateProgress();
+            updateLevel();
+        }
+
+        // Initialize stats display
+        updateStats();
+    </script>
+</body>
+</html>
